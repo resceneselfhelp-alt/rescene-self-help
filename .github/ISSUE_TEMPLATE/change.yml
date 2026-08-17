@@ -1,0 +1,70 @@
+name: Change
+description: 기능, 개선, 리팩터링 또는 문서 변경을 제안합니다.
+title: ""
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: 작업 목적과 완료 조건을 먼저 합의합니다.
+  - type: dropdown
+    id: risk
+    attributes:
+      label: 위험도
+      description: AGENTS.md의 분류 기준을 따릅니다.
+      options:
+        - light
+        - standard
+        - high-risk
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 문제와 배경
+      description: 현재 무엇이 문제이며 누구에게 영향을 주는지 적습니다.
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: 목표
+      description: 이 작업 후 달라져야 하는 관찰 가능한 결과를 적습니다.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 완료 조건
+      description: 검증 가능한 체크리스트로 작성합니다.
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: non_goals
+    attributes:
+      label: 비범위
+      description: 이번 작업에서 의도적으로 하지 않는 일을 적습니다.
+  - type: textarea
+    id: links
+    attributes:
+      label: 관련 문서와 의존성
+      description: planning, design, spec, ADR/BDR, Figma, 선행 Issue를 연결합니다.
+  - type: checkboxes
+    id: impact
+    attributes:
+      label: 예상 영향
+      options:
+        - label: Frontend
+        - label: Backend/API
+        - label: 데이터·migration
+        - label: AI·외부 서비스
+        - label: 보안·개인정보
+        - label: 문서·운영
+  - type: textarea
+    id: validation
+    attributes:
+      label: 검증 계획
+      description: 예상 자동·수동 검증과 복구 방법을 적습니다.
+    validations:
+      required: true

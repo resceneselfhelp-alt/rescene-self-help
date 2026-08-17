@@ -1,0 +1,74 @@
+name: commit-message
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  validate-conventions:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate pull request commit subjects
+        env:
+          COMMITS_URL: ${{ github.event.pull_request.commits_url }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import sys
+          import urllib.request
+
+          pattern = re.compile(
+              r"^(feat|fix|docs|refactor|test|chore|perf)"
+              r"(\([a-z0-9-]+\))?: .+ \(#[1-9][0-9]*\)$"
+          )
+          url = os.environ["COMMITS_URL"]
+          token = os.environ["GITHUB_TOKEN"]
+          pr_title = os.environ["PR_TITLE"]
+          failures = []
+          page = 1
+
+          while True:
+              separator = "&" if "?" in url else "?"
+              request = urllib.request.Request(
+                  f"{url}{separator}per_page=100&page={page}",
+                  headers={
+                      "Accept": "application/vnd.github+json",
+                      "Authorization": f"Bearer {token}",
+                      "X-GitHub-Api-Version": "2022-11-28",
+                  },
+              )
+              with urllib.request.urlopen(request) as response:
+                  commits = json.load(response)
+
+              for commit in commits:
+                  subject = commit["commit"]["message"].splitlines()[0]
+                  if not pattern.fullmatch(subject):
+                      failures.append((commit["sha"][:7], subject))
+
+              if len(commits) < 100:
+                  break
+              page += 1
+
+          if failures:
+              print("Invalid commit subjects:")
+              for sha, subject in failures:
+                  print(f"- {sha}: {subject}")
+              print("Expected: <type>(<scope>): <subject> (#<issue>)")
+              sys.exit(1)
+
+          if not pattern.fullmatch(pr_title):
+              print(f"Invalid PR title: {pr_title}")
+              print("Expected: <type>(<scope>): <subject> (#<issue>)")
+              sys.exit(1)
+
+          print("PR title and commit subjects follow docs/commit-convention.md")
+          PY
